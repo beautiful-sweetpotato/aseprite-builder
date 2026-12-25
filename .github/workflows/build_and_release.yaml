@@ -63,7 +63,7 @@ jobs:
           sudo apt-get install -y \
             libpixman-1-dev libfreetype6-dev libharfbuzz-dev zlib1g-dev \
             libx11-dev libxcursor-dev libxi-dev libxrandr-dev libgl1-mesa-dev \
-            libfontconfig1-dev
+            libfontconfig1-dev libssl-dev libzstd-dev
       - uses: actions/checkout@v4
       - name: Install Aseprite
         shell: bash
@@ -111,6 +111,12 @@ jobs:
             export skia_arch=x64
           fi
 
+          if [[ "${{ runner.os }}" == "Linux" ]]; then
+            export openssl_static=OFF
+          else
+            export openssl_static=ON
+          fi
+
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=10.9 \
@@ -119,7 +125,7 @@ jobs:
             -DENABLE_CCACHE=$enable_ccache \
             -DLAF_BACKEND=$laf_backend \
             -DSKIA_DIR=$(realpath skia) \
-            -DOPENSSL_USE_STATIC_LIBS=ON \
+            -DOPENSSL_USE_STATIC_LIBS=$openssl_static \
             -DSKIA_LIBRARY_DIR=$(realpath skia/out/Release-$skia_arch)
       - name: Compiling
         shell: bash
